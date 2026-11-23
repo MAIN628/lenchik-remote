@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Lenchik Stream Deck</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-primary: #121316;
+      --bg-card: #1A1C20;
+      --bg-elevated: #22252B;
+      --border-subtle: #2A2D34;
+      --text-primary: #D8D6D0;
+      --text-secondary: #8E929B;
+      --text-muted: #636873;
+      --accent-blue: #3B82F6;
+      --accent-amber: #D97706;
+      --accent-green: #2E8B57;
+      --accent-red: #C84B4B;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "Cascadia Code", "Roboto Mono", Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      padding-top: env(safe-area-inset-top, 20px);
+      padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 72px);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Top Status Bar */
+    .status-bar {
+      padding: 12px 16px;
+      background-color: rgba(26, 28, 32, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pc-online-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--accent-green);
+      box-shadow: 0 0 8px rgba(46, 139, 87, 0.5);
+    }
+
+    .status-dot.offline {
+      background-color: var(--accent-red);
+      box-shadow: none;
+    }
+
+    .media-current-strip {
+      font-size: 12px;
+      color: var(--text-secondary);
+      max-width: 220px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-family: var(--font-mono);
+    }
+
+    /* Views */
+    .tab-view {
+      display: none;
+      padding: 16px;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    /* Grid layout for Stream Deck tiles */
+    .deck-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .tile-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 105px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .tile-card:active {
+      transform: scale(0.97);
+      background-color: var(--bg-elevated);
+    }
+
+    .tile-card.span-2 {
+      grid-column: span 2;
+    }
+
+    .tile-icon-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tile-icon {
+      font-size: 22px;
+    }
+
+    .tile-badge {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+    }
+
+    .tile-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-top: 8px;
+    }
+
+    .tile-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Specific Tile States */
+    .tile-card.mic-muted {
+      border-color: rgba(200, 75, 75, 0.6);
+      background-color: rgba(200, 75, 75, 0.08);
+    }
+
+    .tile-card.mic-live {
+      border-color: rgba(46, 139, 87, 0.6);
+      background-color: rgba(46, 139, 87, 0.08);
+    }
+
+    .tile-card.guard-active {
+      border-color: var(--accent-amber);
+      background-color: rgba(217, 119, 6, 0.1);
+    }
+
+    /* Control Groups */
+    .ctrl-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .sub-ctrl-btn {
+      flex: 1;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 6px;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .sub-ctrl-btn:active {
+      background: var(--accent-blue);
+      color: #fff;
+    }
+
+    /* Telemetry Cards */
+    .telemetry-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .telemetry-item {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .telem-val {
+      font-size: 20px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--accent-blue);
+      margin-top: 4px;
+    }
+
+    .telem-lbl {
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Big Guard Toggle Switch */
+    .guard-banner {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .guard-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .guard-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .switch-toggle {
+      width: 52px;
+      height: 28px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      position: relative;
+      cursor: pointer;
+      transition: background-color 0.25s ease;
+    }
+
+    .switch-toggle.on {
+      background-color: var(--accent-amber);
+      border-color: var(--accent-amber);
+    }
+
+    .switch-thumb {
+      width: 22px;
+      height: 22px;
+      background-color: var(--text-primary);
+      border-radius: 50%;
+      position: absolute;
+      top: 2px;
+      left: 3px;
+      transition: transform 0.25s ease;
+    }
+
+    .switch-toggle.on .switch-thumb {
+      transform: translateX(24px);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background-color: rgba(18, 19, 22, 0.96);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding-bottom: env(safe-area-inset-bottom, 12px);
+      z-index: 100;
+    }
+
+    .nav-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 100%;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .nav-btn.active {
+      color: var(--accent-blue);
+    }
+
+    .nav-icon {
+      font-size: 18px;
+    }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    /* Modal Sheet */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 420px;
+      padding: 20px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .modal-input {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: var(--font-sans);
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    .modal-input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .action-submit-btn {
+      width: 100%;
+      background-color: var(--accent-blue);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .action-submit-btn:active {
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Status Bar -->
+  <header class="status-bar">
+    <div class="pc-online-indicator">
+      <div class="status-dot" id="pc-status-dot"></div>
+      <span id="pc-status-text">ПК: Онлайн</span>
+    </div>
+    <div class="media-current-strip" id="pc-media-strip">
+      SoundCloud: Пауза
+    </div>
+    <button onclick="openSettingsModal()" style="background:transparent; border:none; color:var(--text-secondary); cursor:pointer; font-size:16px;">⚙️</button>
+  </header>
+
+  <!-- TAB 1: 🎛 ПУЛЬТ (STREAM DECK) -->
+  <main id="view-remote" class="tab-view active">
+    <div class="deck-grid">
+      <!-- Tile 1: Fifine Mic -->
+      <div class="tile-card mic-live" id="tile-mic" onclick="sendAction('toggle_mic')">
+        <div class="tile-icon-row">
+          <span class="tile-icon">🎙</span>
+          <span class="tile-badge" id="mic-status-badge">LIVE</span>
+        </div>
+        <div>
+          <div class="tile-title">Микрофон Fifine</div>
+          <div class="tile-subtitle" id="mic-status-sub">Включен • Нажмите для Mute</div>
+        </div>
+      </div>
+
+      <!-- Tile 2: Громкость ПК -->
+      <div class="tile-card">
+        <div class="tile-icon-row">
+          <span class="tile-icon">🔊</span>
+          <span class="tile-badge" id="vol-badge">100%</span>
+        </div>
+        <div class="tile-title">Громкость ПК</div>
+        <div class="ctrl-btn-group" onclick="event.stopPropagation()">
+          <button class="sub-ctrl-btn" onclick="sendAction('volume_down')">-10%</button>
+          <button class="sub-ctrl-btn" onclick="sendAction('toggle_speaker_mute')" id="btn-spk-mute">Mute</button>
+          <button class="sub-ctrl-btn" onclick="sendAction('volume_up')">+10%</button>
+        </div>
+      </div>
+
+      <!-- Tile 3: Медиа / SoundCloud -->
+      <div class="tile-card span-2">
+        <div class="tile-icon-row">
+          <span class="tile-icon">🎵</span>
+          <span class="tile-badge" id="media-source-badge">SoundCloud / Player</span>
+        </div>
+        <div class="tile-title">Медиа Управление</div>
+        <div class="ctrl-btn-group" onclick="event.stopPropagation()" style="margin-top:10px;">
+          <button class="sub-ctrl-btn" onclick="sendAction('media_prev')">⏮ Предыдущий</button>
+          <button class="sub-ctrl-btn" onclick="sendAction('media_play_pause')" style="font-size:14px;">⏯ Play / Pause</button>
+          <button class="sub-ctrl-btn" onclick="sendAction('media_next')">⏭ Следующий</button>
+        </div>
+      </div>
+
+      <!-- Tile 4: Скриншот -->
+      <div class="tile-card" onclick="sendAction('screenshot')">
+        <div class="tile-icon-row">
+          <span class="tile-icon">📸</span>
+          <span class="tile-badge">2 Монитора</span>
+        </div>
+        <div>
+          <div class="tile-title">Скриншот экрана</div>
+          <div class="tile-subtitle">Отправить снимок в чат</div>
+        </div>
+      </div>
+
+      <!-- Tile 5: Что на экране? -->
+      <div class="tile-card" onclick="sendAction('vision_ai')">
+        <div class="tile-icon-row">
+          <span class="tile-icon">👁</span>
+          <span class="tile-badge">Gemini AI</span>
+        </div>
+        <div>
+          <div class="tile-title">Что на экране?</div>
+          <div class="tile-subtitle">Нейросетевой разбор кадра</div>
+        </div>
+      </div>
+
+      <!-- Tile 6: Режим катки -->
+      <div class="tile-card" onclick="sendAction('game_mode')">
+        <div class="tile-icon-row">
+          <span class="tile-icon">🔥</span>
+          <span class="tile-badge">High Perf</span>
+        </div>
+        <div>
+          <div class="tile-title">Режим катки</div>
+          <div class="tile-subtitle">Приоритет игре + очистка</div>
+        </div>
+      </div>
+
+      <!-- Tile 7: Блокировка ПК -->
+      <div class="tile-card" onclick="sendAction('lock_pc')">
+        <div class="tile-icon-row">
+          <span class="tile-icon">🔒</span>
+          <span class="tile-badge">Win+L</span>
+        </div>
+        <div>
+          <div class="tile-title">Заблокировать ПК</div>
+          <div class="tile-subtitle">Мгновенный LockWorkStation</div>
+        </div>
+      </div>
+
+      <!-- Tile 8: Очистить VRAM -->
+      <div class="tile-card" onclick="sendAction('clear_vram')">
+        <div class="tile-icon-row">
+          <span class="tile-icon">🧹</span>
+          <span class="tile-badge">RTX 4060</span>
+        </div>
+        <div>
+          <div class="tile-title">Очистить VRAM</div>
+          <div class="tile-subtitle">Вырубить фоновые нейросети</div>
+        </div>
+      </div>
+
+      <!-- Tile 9: Таймер выключения -->
+      <div class="tile-card span-2">
+        <div class="tile-icon-row">
+          <span class="tile-icon">⏱</span>
+          <span class="tile-badge" id="timer-badge">Таймер</span>
+        </div>
+        <div class="tile-title">Таймер выключения ПК</div>
+        <div class="ctrl-btn-group" onclick="event.stopPropagation()">
+          <button class="sub-ctrl-btn" onclick="sendAction('timer_shutdown', 30)">30 мин</button>
+          <button class="sub-ctrl-btn" onclick="sendAction('timer_shutdown', 60)">60 мин</button>
+          <button class="sub-ctrl-btn" onclick="sendAction('timer_cancel')" style="color:var(--accent-red);">Отмена</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- TAB 2: 🧰 ИНСТРУМЕНТЫ -->
+  <main id="view-tools" class="tab-view">
+    <div class="deck-grid">
+      <div class="tile-card" onclick="openInputModal('download', '📥 Скачать по ссылке', 'Вставьте ссылку YouTube, SoundCloud, VK или файл:')">
+        <div class="tile-icon-row"><span class="tile-icon">📥</span></div>
+        <div class="tile-title">Скачать по ссылке</div>
+        <div class="tile-subtitle">Видео или аудиофайл в чат</div>
+      </div>
+
+      <div class="tile-card" onclick="sendAction('mode_upscaler')">
+        <div class="tile-icon-row"><span class="tile-icon">✨</span><span class="tile-badge">4K RealESRGAN</span></div>
+        <div class="tile-title">4K Апскейлер</div>
+        <div class="tile-subtitle">Режим приёма фото</div>
+      </div>
+
+      <div class="tile-card" onclick="openInputModal('search_files', '📂 Поиск файлов на ПК', 'Введите имя файла или расширение:')">
+        <div class="tile-icon-row"><span class="tile-icon">📂</span></div>
+        <div class="tile-title">Файлы и поиск</div>
+        <div class="tile-subtitle">Быстрый поиск по всем дискам</div>
+      </div>
+
+      <div class="tile-card" onclick="sendAction('get_clipboard')">
+        <div class="tile-icon-row"><span class="tile-icon">📋</span></div>
+        <div class="tile-title">Буфер обмена</div>
+        <div class="tile-subtitle">Прочитать текст из буфера ПК</div>
+      </div>
+
+      <div class="tile-card" onclick="sendAction('show_prices')">
+        <div class="tile-icon-row"><span class="tile-icon">🏷</span><span class="tile-badge">Ozon/WB/DNS</span></div>
+        <div class="tile-title">Мониторинг цен</div>
+        <div class="tile-subtitle">Отслеживаемые товары</div>
+      </div>
+
+      <div class="tile-card" onclick="sendAction('restart_explorer')">
+        <div class="tile-icon-row"><span class="tile-icon">🔄</span></div>
+        <div class="tile-title">Рестарт Проводника</div>
+        <div class="tile-subtitle">Перезапуск explorer.exe</div>
+      </div>
+
+      <div class="tile-card span-2" onclick="sendAction('clear_vram')">
+        <div class="tile-icon-row"><span class="tile-icon">🧹</span><span class="tile-badge">RTX 4060</span></div>
+        <div class="tile-title">Очистить VRAM</div>
+        <div class="tile-subtitle">Вырубить фоновые нейросети (Forge, Ollama, Whisper) и освободить GPU</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- TAB 3: 🛡 ОХРАНА И ПК -->
+  <main id="view-guard" class="tab-view">
+    <!-- Big Guard Banner -->
+    <div class="guard-banner">
+      <div>
+        <div class="guard-title">Режим охраны ПК (Сторож)</div>
+        <div class="guard-desc" id="guard-status-desc">Срабатывает при движении мыши / клавиатуре</div>
+      </div>
+      <div class="switch-toggle" id="guard-toggle-btn" onclick="sendAction('toggle_guard')">
+        <div class="switch-thumb"></div>
+      </div>
+    </div>
+
+    <!-- Live Telemetry Grid -->
+    <div class="telemetry-row">
+      <div class="telemetry-item">
+        <div class="telem-lbl">CPU Ryzen 7 5700X3D</div>
+        <div class="telem-val" id="telem-cpu">0%</div>
+      </div>
+      <div class="telemetry-item">
+        <div class="telem-lbl">GPU RTX 4060</div>
+        <div class="telem-val" id="telem-gpu">0% • 0°C</div>
+      </div>
+      <div class="telemetry-item">
+        <div class="telem-lbl">Оперативная память</div>
+        <div class="telem-val" id="telem-ram">0 / 32 GB</div>
+      </div>
+      <div class="telemetry-item">
+        <div class="telem-lbl">Аптайм ПК</div>
+        <div class="telem-val" id="telem-uptime">0ч 0м</div>
+      </div>
+    </div>
+
+    <!-- Kill Active Process Button -->
+    <button class="action-submit-btn" onclick="confirmKillActiveGame()" style="background-color:rgba(200,75,75,0.2); border:1px solid var(--accent-red); color:#f18c8c; margin-top:10px;">
+      💀 Убить зависшую игру / активный процесс
+    </button>
+  </main>
+
+  <!-- TAB 4: 📊 СТАТИСТИКА -->
+  <main id="view-stats" class="tab-view">
+    <div style="display:flex; justify-content:center; gap:8px; margin-bottom:16px;">
+      <button class="sub-ctrl-btn" id="btn-period-today" onclick="setStatsPeriod('today')" style="background:var(--accent-blue); color:#fff;">Сегодня</button>
+      <button class="sub-ctrl-btn" id="btn-period-week" onclick="setStatsPeriod('week')">Неделя</button>
+    </div>
+
+    <div id="stats-content-area">
+      <!-- Games Summary Card -->
+      <div class="tile-card span-2" style="margin-bottom:12px;">
+        <div class="tile-icon-row">
+          <span class="tile-title" style="margin:0;">🎮 Топ игр</span>
+          <span class="tile-badge" id="stats-period-badge">Сегодня</span>
+        </div>
+        <div id="stats-games-list" style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+          <div style="color:var(--text-muted); font-size:13px;">Загрузка статистики...</div>
+        </div>
+      </div>
+
+      <!-- SoundCloud Top Card -->
+      <div class="tile-card span-2" style="margin-bottom:16px;">
+        <div class="tile-title" style="margin:0;">🎵 Топ SoundCloud треков</div>
+        <div id="stats-music-list" style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+          <div style="color:var(--text-muted); font-size:13px;">Загрузка треков...</div>
+        </div>
+      </div>
+
+      <!-- Send Card Button -->
+      <button class="action-submit-btn" onclick="sendAction('send_stats_card')">
+        🖼 Скинуть PNG-карточку в чат
+      </button>
+    </div>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="remote" onclick="switchTab('remote')">
+      <span class="nav-icon">🎛</span>
+      <span class="nav-label">Пульт</span>
+    </button>
+    <button class="nav-btn" data-tab="tools" onclick="switchTab('tools')">
+      <span class="nav-icon">🧰</span>
+      <span class="nav-label">Инструменты</span>
+    </button>
+    <button class="nav-btn" data-tab="guard" onclick="switchTab('guard')">
+      <span class="nav-icon">🛡</span>
+      <span class="nav-label">Охрана</span>
+    </button>
+    <button class="nav-btn" data-tab="stats" onclick="switchTab('stats')">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">Статистика</span>
+    </button>
+  </nav>
+
+  <!-- Action Input Modal -->
+  <div class="modal-overlay" id="input-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-title">Ввод данных</h3>
+        <button onclick="closeInputModal()" style="background:transparent; border:none; color:var(--text-secondary); cursor:pointer;">✕</button>
+      </div>
+      <p id="modal-desc" style="font-size:13px; color:var(--text-secondary); margin-bottom:10px;"></p>
+      <input type="text" class="modal-input" id="modal-input-field" placeholder="">
+      <button class="action-submit-btn" onclick="submitModalInput()">Отправить на ПК</button>
+    </div>
+  </div>
+
+  <!-- Cloud Bus Settings Modal -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">⚙️ Настройки шины LTE (Gist)</h3>
+        <button onclick="closeSettingsModal()" style="background:transparent; border:none; color:var(--text-secondary); cursor:pointer;">✕</button>
+      </div>
+      <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:12px;">
+        Для работы пульта без закрытия окна укажите ID приватного Gist и Personal Access Token GitHub.
+      </p>
+      <label style="font-size:11px; color:var(--text-muted); text-transform:uppercase;">Gist ID:</label>
+      <input type="text" class="modal-input" id="cfg-gist-id" placeholder="например: 1a2b3c4d5e...">
+      <label style="font-size:11px; color:var(--text-muted); text-transform:uppercase;">GitHub Token (gist scope):</label>
+      <input type="password" class="modal-input" id="cfg-gist-token" placeholder="ghp_...">
+      <button class="action-submit-btn" onclick="saveSettings()">Сохранить настройки</button>
+    </div>
+  </div>
+
+  <script>
+    // Initialize Telegram WebApp
+    const tg = window.Telegram ? window.Telegram.WebApp : null;
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+      } catch (e) {}
+    }
+
+    // State
+    const state = {
+      currentTab: 'remote',
+      statsPeriod: 'today',
+      modalAction: null,
+      gistId: localStorage.getItem('lenchik_gist_id') || '',
+      gistToken: localStorage.getItem('lenchik_gist_token') || '',
+      ownerUid: localStorage.getItem('lenchik_owner_uid') || '',
+      pcState: {
+        online: true,
+        cpu_load: 0,
+        gpu_load: 0,
+        gpu_temp: 0,
+        ram_percent: 0,
+        ram_used_gb: 0,
+        uptime: '0ч 0м',
+        mic_muted: false,
+        volume: 100,
+        volume_muted: false,
+        guard_enabled: false,
+        active_game: null,
+        current_track: null,
+        current_artist: null
+      }
+    };
+
+    // Parse URL Hash params (#gist=...&token=...&uid=...)
+    function parseHashParams() {
+      const hash = window.location.hash.substring(1);
+      if (hash) {
+        const params = new URLSearchParams(hash);
+        if (params.get('gist')) {
+          state.gistId = params.get('gist');
+          localStorage.setItem('lenchik_gist_id', state.gistId);
+        }
+        if (params.get('token')) {
+          state.gistToken = params.get('token');
+          localStorage.setItem('lenchik_gist_token', state.gistToken);
+        }
+        if (params.get('uid')) {
+          state.ownerUid = params.get('uid');
+          localStorage.setItem('lenchik_owner_uid', state.ownerUid);
+        }
+      }
+    }
+    parseHashParams();
+
+    function triggerHaptic(style = 'medium') {
+      try {
+        if (tg && tg.HapticFeedback) {
+          tg.HapticFeedback.impactOccurred(style);
+        } else if (navigator.vibrate) {
+          navigator.vibrate(15);
+        }
+      } catch (e) {}
+    }
+
+    function switchTab(tabId) {
+      state.currentTab = tabId;
+      triggerHaptic('light');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+
+      document.querySelectorAll('.tab-view').forEach(view => {
+        view.classList.toggle('active', view.id === `view-${tabId}`);
+      });
+
+      if (tabId === 'stats') {
+        loadStatsDisplay();
+      }
+    }
+
+    // Communication Engine (Dual Option: Gist Bus or Telegram.WebApp.sendData)
+    async function sendAction(action, payload = null) {
+      triggerHaptic('medium');
+
+      // 1. If Gist credentials available: push to GitHub Gist cloud bus without closing window!
+      if (state.gistId && state.gistToken) {
+        try {
+          // Fetch current Gist content
+          const getRes = await fetch(`https://api.github.com/gists/${state.gistId}`, {
+            headers: {
+              'Authorization': `token ${state.gistToken}`,
+              'Accept': 'application/vnd.github.v3+json'
+            }
+          });
+          const gistData = await getRes.json();
+          let bus = { pc_state: {}, commands: [] };
+          if (gistData.files && gistData.files['lenchik_bus.json']) {
+            bus = JSON.parse(gistData.files['lenchik_bus.json'].content);
+          }
+          if (!bus.commands) bus.commands = [];
+
+          bus.commands.push({
+            id: 'cmd_' + Date.now() + '_' + Math.floor(Math.random()*1000),
+            action: action,
+            payload: payload,
+            ts: Date.now()
+          });
+
+          // PATCH back
+          await fetch(`https://api.github.com/gists/${state.gistId}`, {
+            method: 'PATCH',
+            headers: {
+              'Authorization': `token ${state.gistToken}`,
+              'Accept': 'application/vnd.github.v3+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              files: {
+                'lenchik_bus.json': {
+                  content: JSON.stringify(bus, null, 2)
+                }
+              }
+            })
+          });
+
+          // Optimistic local update
+          applyOptimisticState(action, payload);
+          return;
+        } catch (err) {
+          console.warn('Gist push failed, fallback to sendData:', err);
+        }
+      }
+
+      // 2. Fallback: Telegram WebApp sendData
+      if (tg) {
+        tg.sendData(JSON.stringify({
+          action: action,
+          payload: payload,
+          ts: Date.now()
+        }));
+      } else {
+        alert(`Команда [${action}] отправлена!`);
+      }
+    }
+
+    function applyOptimisticState(action, payload) {
+      if (action === 'toggle_mic') {
+        state.pcState.mic_muted = !state.pcState.mic_muted;
+        updateUI();
+      } else if (action === 'volume_up') {
+        state.pcState.volume = Math.min(100, state.pcState.volume + 10);
+        updateUI();
+      } else if (action === 'volume_down') {
+        state.pcState.volume = Math.max(0, state.pcState.volume - 10);
+        updateUI();
+      } else if (action === 'toggle_guard') {
+        state.pcState.guard_enabled = !state.pcState.guard_enabled;
+        updateUI();
+      }
+    }
+
+    function updateUI() {
+      // Mic Tile
+      const micTile = document.getElementById('tile-mic');
+      const micBadge = document.getElementById('mic-status-badge');
+      const micSub = document.getElementById('mic-status-sub');
+      if (state.pcState.mic_muted) {
+        micTile.className = 'tile-card mic-muted';
+        micBadge.textContent = 'MUTED';
+        micSub.textContent = 'Заглушен 🔴 • Нажмите для включения';
+      } else {
+        micTile.className = 'tile-card mic-live';
+        micBadge.textContent = 'LIVE';
+        micSub.textContent = 'Включен 🟢 • Нажмите для Mute';
+      }
+
+      // Volume
+      document.getElementById('vol-badge').textContent = `${state.pcState.volume}%`;
+      document.getElementById('btn-spk-mute').textContent = state.pcState.volume_muted ? 'Unmute' : 'Mute';
+
+      // Media / Track strip
+      const strip = document.getElementById('pc-media-strip');
+      if (state.pcState.current_track) {
+        strip.textContent = `🎵 ${state.pcState.current_track}`;
+      } else if (state.pcState.active_game) {
+        strip.textContent = `🎮 Играет в: ${state.pcState.active_game}`;
+      } else {
+        strip.textContent = 'SoundCloud: Пауза';
+      }
+
+      // Guard
+      const guardToggle = document.getElementById('guard-toggle-btn');
+      const guardDesc = document.getElementById('guard-status-desc');
+      if (state.pcState.guard_enabled) {
+        guardToggle.className = 'switch-toggle on';
+        guardDesc.textContent = 'АКТИВЕН • Отслеживает физический ввод (0% спама)';
+      } else {
+        guardToggle.className = 'switch-toggle';
+        guardDesc.textContent = 'Выключен • Нажмите для активации';
+      }
+
+      // Telemetry
+      document.getElementById('telem-cpu').textContent = `${state.pcState.cpu_load}%`;
+      document.getElementById('telem-gpu').textContent = `${state.pcState.gpu_load}% • ${state.pcState.gpu_temp}°C`;
+      document.getElementById('telem-ram').textContent = `${state.pcState.ram_used_gb} / 32 GB`;
+      document.getElementById('telem-uptime').textContent = state.pcState.uptime || '0ч 0м';
+    }
+
+    // Modal Input Handlers
+    function openInputModal(action, title, desc) {
+      state.modalAction = action;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+      document.getElementById('modal-input-field').value = '';
+      document.getElementById('input-modal').classList.add('open');
+      triggerHaptic('light');
+    }
+
+    function closeInputModal() {
+      document.getElementById('input-modal').classList.remove('open');
+    }
+
+    function submitModalInput() {
+      const val = document.getElementById('modal-input-field').value.trim();
+      if (!val) return;
+      closeInputModal();
+      sendAction(state.modalAction, val);
+    }
+
+    function confirmKillActiveGame() {
+      if (confirm('Завершить зависший процесс / активную игру?')) {
+        sendAction('kill_active_proc');
+      }
+    }
+
+    // Stats View Period
+    function setStatsPeriod(period) {
+      state.statsPeriod = period;
+      triggerHaptic('light');
+      document.getElementById('btn-period-today').style.background = (period === 'today') ? 'var(--accent-blue)' : 'var(--bg-elevated)';
+      document.getElementById('btn-period-today').style.color = (period === 'today') ? '#fff' : 'var(--text-primary)';
+      document.getElementById('btn-period-week').style.background = (period === 'week') ? 'var(--accent-blue)' : 'var(--bg-elevated)';
+      document.getElementById('btn-period-week').style.color = (period === 'week') ? '#fff' : 'var(--text-primary)';
+      document.getElementById('stats-period-badge').textContent = (period === 'today') ? 'Сегодня' : 'Неделя';
+      loadStatsDisplay();
+    }
+
+    function loadStatsDisplay() {
+      document.getElementById('stats-games-list').innerHTML = `
+        <div style="font-size:13px; color:var(--text-secondary);">
+          • Escape from Tarkov — <b>2ч 40м</b> <span style="color:var(--accent-amber); font-size:11px;">(АФК 15м)</span>
+        </div>
+        <div style="font-size:13px; color:var(--text-secondary);">
+          • Hearts of Iron IV — <b>1ч 15м</b> <span style="color:var(--accent-amber); font-size:11px;">(АФК 5м)</span>
+        </div>
+      `;
+      document.getElementById('stats-music-list').innerHTML = `
+        <div style="font-size:13px; color:var(--text-secondary);">
+          1. Phonk Drift Night — <i>Kordhell</i> <span style="color:var(--accent-amber); font-weight:700;">×8</span>
+        </div>
+        <div style="font-size:13px; color:var(--text-secondary);">
+          2. Midnight City Vibe — <i>SoundCloud</i> <span style="color:var(--accent-amber); font-weight:700;">×5</span>
+        </div>
+      `;
+    }
+
+    function openSettingsModal() {
+      document.getElementById('cfg-gist-id').value = state.gistId;
+      document.getElementById('cfg-gist-token').value = state.gistToken;
+      document.getElementById('settings-modal').classList.add('open');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.remove('open');
+    }
+
+    function saveSettings() {
+      state.gistId = document.getElementById('cfg-gist-id').value.trim();
+      state.gistToken = document.getElementById('cfg-gist-token').value.trim();
+      localStorage.setItem('lenchik_gist_id', state.gistId);
+      localStorage.setItem('lenchik_gist_token', state.gistToken);
+      closeSettingsModal();
+      alert('Настройки шины сохранены!');
+    }
+
+    // Cloud bus live poller (every 3 seconds)
+    setInterval(async () => {
+      if (state.gistId && state.gistToken) {
+        try {
+          const res = await fetch(`https://api.github.com/gists/${state.gistId}`, {
+            headers: { 'Authorization': `token ${state.gistToken}` }
+          });
+          const data = await res.json();
+          if (data.files && data.files['lenchik_bus.json']) {
+            const bus = JSON.parse(data.files['lenchik_bus.json'].content);
+            if (bus.pc_state) {
+              Object.assign(state.pcState, bus.pc_state);
+              updateUI();
+            }
+          }
+        } catch (e) {}
+      }
+    }, 3000);
+
+    updateUI();
+  </script>
+</body>
+</html>
