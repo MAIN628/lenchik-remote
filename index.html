@@ -623,6 +623,34 @@
     <button class="action-submit-btn" onclick="confirmKillActiveGame()" style="background-color:rgba(200,75,75,0.2); border:1px solid var(--accent-red); color:#f18c8c; margin-top:10px;">
       💀 Убить зависшую игру / активный процесс
     </button>
+
+    <!-- AI & VRAM Management Card -->
+    <div class="guard-banner" style="margin-top:14px; border:1px solid rgba(59,130,246,0.25); background:rgba(26,28,32,0.95);">
+      <div>
+        <div class="guard-title">🧠 Нейросеть голоса (VocalStudio)</div>
+        <div class="guard-desc" id="voice-ai-desc">Студийное улучшение вокала на RTX 4060</div>
+      </div>
+      <div class="switch-toggle" id="voice-ai-toggle-btn" onclick="sendAction('toggle_voice_ai')">
+        <div class="switch-thumb"></div>
+      </div>
+    </div>
+
+    <!-- VRAM Indicator & AI Status -->
+    <div class="telemetry-row" style="margin-top:10px;">
+      <div class="telemetry-item" style="flex:2;">
+        <div class="telem-lbl">VRAM RTX 4060</div>
+        <div class="telem-val" id="telem-vram" style="color:#93c5fd;">0 / 8188 МБ</div>
+      </div>
+      <div class="telemetry-item" style="flex:2;">
+        <div class="telem-lbl">Статус нейросетей</div>
+        <div class="telem-val" id="telem-ai-status" style="font-size:12px; color:var(--text-secondary);">Выключены</div>
+      </div>
+    </div>
+
+    <!-- Kill All AI Button -->
+    <button class="action-submit-btn" onclick="sendAction('kill_all_ai')" style="background-color:rgba(59,130,246,0.15); border:1px solid var(--accent-blue); color:#93c5fd; margin-top:10px;">
+      💤 Вырубить все нейронки (0% нагрузки)
+    </button>
   </main>
 
   <!-- TAB 4: 📊 СТАТИСТИКА -->
@@ -920,6 +948,26 @@
       document.getElementById('telem-gpu').textContent = `${state.pcState.gpu_load}% • ${state.pcState.gpu_temp}°C`;
       document.getElementById('telem-ram').textContent = `${state.pcState.ram_used_gb} / 32 GB`;
       document.getElementById('telem-uptime').textContent = state.pcState.uptime || '0ч 0м';
+
+      // AI & VRAM
+      const vramEl = document.getElementById('telem-vram');
+      if (vramEl) vramEl.textContent = state.pcState.vram_str || '0 / 8188 МБ';
+      const aiStatusEl = document.getElementById('telem-ai-status');
+      if (aiStatusEl) {
+        aiStatusEl.textContent = state.pcState.ai_status_str || 'Выключены';
+        aiStatusEl.style.color = state.pcState.voice_ai_enabled ? 'var(--accent-green)' : 'var(--text-secondary)';
+      }
+      const voiceAiToggle = document.getElementById('voice-ai-toggle-btn');
+      const voiceAiDesc = document.getElementById('voice-ai-desc');
+      if (voiceAiToggle) {
+        if (state.pcState.voice_ai_enabled) {
+          voiceAiToggle.className = 'switch-toggle on';
+          if (voiceAiDesc) voiceAiDesc.textContent = 'АКТИВНА • Студийная обработка вокала включена';
+        } else {
+          voiceAiToggle.className = 'switch-toggle';
+          if (voiceAiDesc) voiceAiDesc.textContent = 'ВЫКЛЮЧЕНА • 0% нагрузки на CPU и RTX 4060';
+        }
+      }
     }
 
     // Modal Input Handlers
