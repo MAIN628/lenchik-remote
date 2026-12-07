@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <title>SchoolHub • 10 «А»</title>
+  <link rel="icon" href="data:," />
+  <script src="https://telegram.org/js/telegram-web-app.js" async></script>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0D0D10;
+      --surface-2: #15151B;
+      --surface-3: #1D1D25;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #F4F4F6;
+      --text-dim: #9CA3AF;
+      --text-muted: #6B7280;
+      --accent: #6366F1;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --cyan: #38BDF8;
+      --green: #10B981;
+      --green-soft: rgba(16, 185, 129, 0.15);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --red: #EF4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Consolas, monospace;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body {
+      padding-top: max(12px, env(safe-area-inset-top));
+      padding-bottom: max(24px, env(safe-area-inset-bottom));
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 0 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(56, 189, 248, 0.18));
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: #E0E7FF;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      display: inline-block;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-pill:active { transform: scale(0.96); }
+    .btn-pill.active {
+      background: var(--accent-soft);
+      border-color: rgba(99, 102, 241, 0.55);
+      color: #C7D2FE;
+    }
+
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-icon:active { transform: scale(0.94); }
+    .btn-icon:hover { color: var(--text); border-color: var(--border-strong); }
+
+    /* Hero Card */
+    .hero {
+      position: relative;
+      border-radius: var(--radius-lg);
+      background:
+        radial-gradient(120% 90% at 100% 0%, rgba(99, 102, 241, 0.16), transparent 60%),
+        radial-gradient(90% 90% at 0% 100%, rgba(56, 189, 248, 0.08), transparent 60%),
+        var(--surface);
+      border: 1px solid var(--border);
+      padding: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .hero.state-break {
+      background:
+        radial-gradient(120% 90% at 100% 0%, rgba(16, 185, 129, 0.16), transparent 60%),
+        var(--surface);
+    }
+
+    .hero.state-after, .hero.state-weekend {
+      background:
+        radial-gradient(120% 90% at 100% 0%, rgba(245, 158, 11, 0.14), transparent 60%),
+        var(--surface);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      background: var(--accent-soft);
+      color: #C7D2FE;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+    }
+
+    .state-break .status-chip {
+      background: var(--green-soft);
+      color: #6EE7B7;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .state-after .status-chip, .state-weekend .status-chip {
+      background: var(--amber-soft);
+      color: #FCD34D;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .hero-time-range {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-main {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero-subject-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .hero-kicker {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      margin-bottom: 2px;
+    }
+
+    .hero-subject {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .hero-timer-box {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .hero-timer {
+      font-family: var(--font-mono);
+      font-size: 38px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: #FFFFFF;
+    }
+
+    .hero-timer-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 3px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--cyan));
+      transition: width 0.5s linear;
+    }
+
+    .state-break .progress-fill {
+      background: linear-gradient(90deg, #10B981, #34D399);
+    }
+
+    .hero-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-dim);
+    }
+
+    .hero-footer strong { color: var(--text); font-weight: 600; }
+
+    .come-by-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .come-by-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      color: #FDE68A;
+      font-weight: 700;
+      font-size: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lessons-count-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    /* Day tabs */
+    .day-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .day-tab {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 8px 4px;
+      border-radius: 13px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .day-tab.active {
+      background: var(--surface-3);
+      border-color: rgba(99, 102, 241, 0.65);
+      color: var(--text);
+    }
+
+    .day-tab-name { font-size: 12.5px; font-weight: 700; }
+    .day-tab-num { font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .day-tab.active .day-tab-num { color: #A5B4FC; }
+
+    .tab-dot {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    /* Day info & Editor controls */
+    .day-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px;
+    }
+
+    .day-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .day-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+    }
+
+    .mini-badge.amber {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #FCD34D;
+    }
+
+    .mini-badge.cyan {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #7DD3FC;
+    }
+
+    .edit-toolbar {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+    }
+
+    .edit-toolbar.open { display: flex; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 0;
+    }
+
+    .toggle-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .toggle-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: var(--surface-3);
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #D1D5DB;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .switch.on {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .switch.on::after {
+      transform: translateX(20px);
+      background: #FFFFFF;
+    }
+
+    .toolbar-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-sm {
+      flex: 1;
+      min-width: 110px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .btn-sm:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm.danger { color: #FCA5A5; border-color: rgba(239, 68, 68, 0.3); background: var(--red-soft); }
+
+    /* Lessons List */
+    .lessons-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      touch-action: pan-y;
+    }
+
+    .lesson-card {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.15s ease;
+      position: relative;
+    }
+
+    .lesson-card.is-current {
+      border-color: rgba(99, 102, 241, 0.65);
+      background: linear-gradient(90deg, rgba(99, 102, 241, 0.14), var(--surface) 60%);
+      box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.2);
+    }
+
+    .lesson-card.is-changed {
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .lesson-card.is-cancelled {
+      opacity: 0.52;
+      background: #08080A;
+      border-style: dashed;
+    }
+
+    .edit-mode .lesson-card {
+      cursor: pointer;
+    }
+    .edit-mode .lesson-card:active {
+      transform: scale(0.985);
+    }
+
+    .lesson-num-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 44px;
+      flex-shrink: 0;
+    }
+
+    .lesson-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .lesson-card.is-current .lesson-num {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .lesson-time {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .lesson-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .lesson-old {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    .lesson-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .lesson-card.is-cancelled .lesson-name {
+      text-decoration: line-through;
+      color: var(--text-dim);
+    }
+
+    .lesson-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+    }
+    .tag.replace { background: var(--amber-soft); color: #FCD34D; border-color: rgba(245,158,11,0.3); }
+    .tag.cancel { background: var(--red-soft); color: #FCA5A5; border-color: rgba(239,68,68,0.3); }
+    .tag.hw { background: rgba(56, 189, 248, 0.12); color: #7DD3FC; border-color: rgba(56,189,248,0.28); }
+
+    .lesson-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .action-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .action-btn.pres-btn { color: #C4B5FD; border-color: rgba(139, 92, 246, 0.28); background: rgba(139, 92, 246, 0.1); }
+    .action-btn:active { transform: scale(0.92); }
+
+    .empty-day {
+      padding: 28px 16px;
+      text-align: center;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      color: var(--text-dim);
+    }
+
+    /* Bottom Sheet */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sheet-backdrop.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #111116;
+      border-top: 1px solid var(--border-strong);
+      border-radius: 22px 22px 0 0;
+      padding: 14px 16px max(22px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      margin: 0 auto 4px;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .seg-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      padding: 8px 6px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .field-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-dim);
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .input {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .input:focus { border-color: var(--accent); }
+
+    .chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 145px;
+      overflow-y: auto;
+      padding: 2px 0;
+    }
+
+    .subj-chip {
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .subj-chip.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #E0E7FF;
+      font-weight: 600;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 44px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #6366F1, #4F46E5);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:active { transform: scale(0.985); }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #1E1E26;
+      border: 1px solid var(--border-strong);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      max-width: 90vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="appRoot">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">10А</div>
+        <div>
+          <div class="brand-title">SchoolHub</div>
+          <div class="brand-sub">
+            <span class="live-dot"></span>
+            <span id="mskClock">МСК --:--</span>
+          </div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn-pill" id="btnEditMode" type="button" aria-label="Редактировать день">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>Редактировать день</span>
+        </button>
+        <button class="btn-icon" id="btnRefresh" type="button" title="Обновить" aria-label="Обновить">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Hero Card -->
+    <section class="hero" id="heroCard" aria-live="polite">
+      <div class="hero-top">
+        <span class="status-chip" id="heroChip">Загрузка...</span>
+        <span class="hero-time-range" id="heroRange"></span>
+      </div>
+      <div id="heroContent"></div>
+    </section>
+
+    <!-- Day Selector (Mon-Fri) -->
+    <nav class="day-tabs" id="dayTabs" aria-label="Дни недели"></nav>
+
+    <!-- Day Title & Badges -->
+    <div class="day-header">
+      <div class="day-title" id="dayTitle">—</div>
+      <div class="day-badges" id="dayBadges"></div>
+    </div>
+
+    <!-- Day Editor Toolbar -->
+    <section class="edit-toolbar" id="editToolbar">
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">Сокращённые звонки (30 мин)</div>
+          <div class="toggle-sub">Перемены по 10 мин, старт 08:00</div>
+        </div>
+        <button class="switch" id="swShortBells" type="button" role="switch" aria-checked="false"></button>
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">Сделать день выходным</div>
+          <div class="toggle-sub">Каникулы, праздник или отмена дня</div>
+        </div>
+        <button class="switch" id="swDayOff" type="button" role="switch" aria-checked="false"></button>
+      </div>
+      <div class="toolbar-btns">
+        <button class="btn-sm" id="btnAddLesson" type="button">+ Урок</button>
+        <button class="btn-sm" id="btnUndo" type="button">↩ Откатить</button>
+        <button class="btn-sm danger" id="btnResetDay" type="button">Сброс дня</button>
+      </div>
+    </section>
+
+    <!-- Lessons List (swipeable) -->
+    <main class="lessons-wrap" id="lessonsWrap"></main>
+  </div>
+
+  <!-- Lesson Editor Bottom Sheet -->
+  <div class="sheet-backdrop" id="editSheet">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="editSheetTitle">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div class="sheet-title" id="editSheetTitle">Редактировать урок</div>
+        <button class="btn-icon" type="button" data-close="editSheet" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="seg-control" id="scopeSwitch">
+        <button class="seg-btn active" type="button" data-scope="date">Только на эту дату</button>
+        <button class="seg-btn" type="button" data-scope="base">Навсегда в расписание</button>
+      </div>
+
+      <div>
+        <label class="field-label" for="inpLessonNum">Номер урока (1–8)</label>
+        <input class="input" id="inpLessonNum" type="number" min="1" max="8" value="1" />
+      </div>
+
+      <div>
+        <label class="field-label">Быстрый выбор предмета</label>
+        <div class="chips-grid" id="subjectChips"></div>
+      </div>
+
+      <div>
+        <label class="field-label" for="inpSubject">Предмет</label>
+        <input class="input" id="inpSubject" type="text" placeholder="Например: История" />
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label class="field-label" for="inpRoom">Кабинет</label>
+          <input class="input" id="inpRoom" type="text" placeholder="204" />
+        </div>
+        <div>
+          <label class="field-label" for="inpHomework">ДЗ (на эту дату)</label>
+          <input class="input" id="inpHomework" type="text" placeholder="§12, №4-6" />
+        </div>
+      </div>
+
+      <button class="btn-primary" id="btnSaveLesson" type="button">Сохранить изменение</button>
+
+      <div class="btn-row">
+        <button class="btn-sm" id="btnSwapUp" type="button">⬆ Сдвинуть выше</button>
+        <button class="btn-sm" id="btnSwapDown" type="button">⬇ Сдвинуть ниже</button>
+      </div>
+      <button class="btn-sm danger" id="btnCancelLesson" type="button" style="width:100%">Отменить урок</button>
+    </div>
+  </div>
+
+  <!-- Presentation V3.5 Bottom Sheet -->
+  <div class="sheet-backdrop" id="presSheet">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="presSheetTitle">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div class="sheet-title" id="presSheetTitle">Презентация V3.5</div>
+        <button class="btn-icon" type="button" data-close="presSheet" aria-label="Закрыть">✕</button>
+      </div>
+      <div>
+        <label class="field-label" for="inpPresSubject">Предмет</label>
+        <input class="input" id="inpPresSubject" type="text" />
+      </div>
+      <div>
+        <label class="field-label" for="inpPresTopic">Тема презентации</label>
+        <input class="input" id="inpPresTopic" type="text" placeholder="Например: Брусиловский прорыв 1916 года" />
+      </div>
+      <button class="btn-primary" id="btnSubmitPres" type="button">Отправить в Фабрику V3.5</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      function initTg() {
+        const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+        if (tg) {
+          try {
+            tg.ready();
+            tg.expand();
+            if (tg.setHeaderColor) tg.setHeaderColor("#000000");
+            if (tg.setBackgroundColor) tg.setBackgroundColor("#000000");
+          } catch (e) {}
+        }
+        return tg;
+      }
+      let tg = initTg();
+      window.addEventListener("load", () => { tg = initTg() || tg; });
+
+      const DAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+      const DAY_SHORT = { mon: "Пн", tue: "Вт", wed: "Ср", thu: "Чт", fri: "Пт", sat: "Сб", sun: "Вс" };
+      const DAY_FULL = { mon: "Понедельник", tue: "Вторник", wed: "Среда", thu: "Четверг", fri: "Пятница", sat: "Суббота", sun: "Воскресенье" };
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const hashParams = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
+
+      const state = {
+        apiBase: (urlParams.get("api") || (window.location.origin.startsWith("http") && !window.location.hostname.includes("github.io") ? window.location.origin : "")).replace(/\/$/, ""),
+        gistId: hashParams.get("gist") || localStorage.getItem("schoolhub_gist_id") || "",
+        gistToken: hashParams.get("token") || localStorage.getItem("schoolhub_gist_token") || "",
+        mockNowIso: urlParams.get("now") || urlParams.get("mock_now") || "",
+        mockOffsetMs: 0,
+        editMode: false,
+        selectedDate: null,
+        editScope: "date",
+        editingIsNew: false,
+        rawGistDoc: null,
+        data: null,
+        tickTimer: null,
+      };
+
+      if (hashParams.get("gist")) localStorage.setItem("schoolhub_gist_id", state.gistId);
+      if (hashParams.get("token")) localStorage.setItem("schoolhub_gist_token", state.gistToken);
+
+      if (state.mockNowIso) {
+        const parsedMock = parseIsoAsMsk(state.mockNowIso);
+        if (parsedMock) state.mockOffsetMs = parsedMock.getTime() - Date.now();
+      }
+
+      function parseIsoAsMsk(iso) {
+        if (!iso) return null;
+        let s = iso.trim();
+        if (!/[zZ]|[+\-]\d\d:?\d\d$/.test(s)) s += "+03:00";
+        const d = new Date(s);
+        return isNaN(d.getTime()) ? null : d;
+      }
+
+      function nowMskDate() {
+        const real = new Date(Date.now() + state.mockOffsetMs);
+        // Convert to UTC+3 components cleanly regardless of browser timezone
+        return new Date(real.getTime() + 3 * 3600 * 1000);
+      }
+
+      function mskIsoDate(d) {
+        return d.toISOString().slice(0, 10);
+      }
+
+      function mskWeekdayIdx(d) {
+        // getUTCDay: 0=Sun..6=Sat -> 0=Mon..6=Sun
+        return (d.getUTCDay() + 6) % 7;
+      }
+
+      function pad2(n) { return String(n).padStart(2, "0"); }
+
+      function fmtCountdown(sec) {
+        sec = Math.max(0, Math.floor(sec));
+        const h = Math.floor(sec / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = sec % 60;
+        if (h > 0) return `${h}:${pad2(m)}:${pad2(s)}`;
+        return `${pad2(m)}:${pad2(s)}`;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      // ============================================================
+      // CLIENT-SIDE ENGINE (USED IN GIST CLOUD BUS MODE)
+      // ============================================================
+      function computeDayFromSnapshot(snap, dateStr) {
+        const d = new Date(dateStr + "T12:00:00Z");
+        const wd = mskWeekdayIdx(d);
+        const dayKey = DAY_KEYS[wd];
+        const bells = snap.bells || { default_profile: "standard", profiles: {} };
+        const base = snap.base || { days: {} };
+        const overrides = snap.overrides || { dates: {}, homework: {} };
+        const dateOv = (overrides.dates && overrides.dates[dateStr]) || {};
+        const hwMap = overrides.homework || {};
+
+        const defProf = bells.default_profile || "standard";
+        const bellProf = (dateOv.bell_profile && bells.profiles[dateOv.bell_profile]) ? dateOv.bell_profile : defProf;
+        const bellShift = Number(dateOv.bell_shift_minutes || 0);
+        const startLesson = dateOv.start_lesson ? Number(dateOv.start_lesson) : null;
+        const profObj = bells.profiles[bellProf] || {};
+        const shiftHhmm = (hhmm, mins) => {
+          if (!mins) return hhmm;
+          const [h, m] = hhmm.split(":").map(Number);
+          const tot = Math.max(0, Math.min(23 * 60 + 59, h * 60 + m + mins));
+          return `${pad2(Math.floor(tot / 60))}:${pad2(tot % 60)}`;
+        };
+        const slots = {};
+        (profObj.slots || []).forEach(s => {
+          slots[s.num] = { start: shiftHhmm(s.start, bellShift), end: shiftHhmm(s.end, bellShift) };
+        });
+
+        const isWeekend = (dayKey === "sat" || dayKey === "sun");
+        const changes = dateOv.changes || [];
+        const dayOff = Boolean(dateOv.day_off);
+
+        const months = ["", "января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+        const dateLabel = `${d.getUTCDate()} ${months[d.getUTCMonth() + 1]} (${DAY_FULL[dayKey]})`;
+
+        if (dayOff || (isWeekend && changes.length === 0)) {
+          return {
+            date: dateStr, day_key: dayKey, day_name: DAY_FULL[dayKey], day_short: DAY_SHORT[dayKey],
+            date_label: dateLabel, is_school_day: false, is_weekend: isWeekend, day_off: dayOff,
+            day_off_reason: dateOv.day_off_reason || (isWeekend ? "Выходной" : "Выходной / каникулы"),
+            bell_profile: bellProf, bell_profile_name: profObj.name || bellProf,
+            bell_shift_minutes: bellShift, start_lesson: startLesson, note: (dateOv.note || "").trim(),
+            has_changes: dayOff && !isWeekend, lessons: [], active_count: 0, come_by: null, ends_at: null
+          };
+        }
+
+        const byNum = {};
+        ((base.days && base.days[dayKey]) || []).forEach(it => {
+          byNum[it.num] = {
+            num: it.num, subject: it.subject, original_subject: "",
+            room: it.room || "", note: it.note || "",
+            cancelled: false, added: false, changed: false, change_type: null
+          };
+        });
+
+        if (startLesson && startLesson > 1) {
+          Object.values(byNum).forEach(lsn => {
+            if (lsn.num < startLesson && !lsn.cancelled) {
+              lsn.original_subject = lsn.subject;
+              lsn.cancelled = true;
+              lsn.changed = true;
+              lsn.change_type = "cancel";
+              if (!lsn.note) lsn.note = `Начало дня с ${startLesson}-го урока`;
+            }
+          });
+        }
+
+        changes.forEach(ch => {
+          const act = ch.action;
+          if (act === "replace") {
+            const ex = byNum[ch.num];
+            const orig = ex ? (ex.original_subject || ex.subject) : "";
+            byNum[ch.num] = {
+              num: ch.num, subject: ch.subject,
+              original_subject: orig !== ch.subject ? orig : "",
+              room: ch.room !== undefined ? ch.room : (ex ? ex.room : ""),
+              note: ch.note !== undefined ? ch.note : (ex ? ex.note : ""),
+              cancelled: false, added: !ex, changed: true, change_type: "replace"
+            };
+          } else if (act === "cancel" && byNum[ch.num]) {
+            const ex = byNum[ch.num];
+            ex.original_subject = ex.original_subject || ex.subject;
+            ex.cancelled = true; ex.changed = true; ex.change_type = "cancel";
+          } else if (act === "add") {
+            byNum[ch.num] = {
+              num: ch.num, subject: ch.subject, original_subject: "",
+              room: ch.room || "", note: ch.note || "",
+              cancelled: false, added: true, changed: true, change_type: "add"
+            };
+          } else if (act === "swap") {
+            const a = byNum[ch.num_a] ? { ...byNum[ch.num_a] } : null;
+            const b = byNum[ch.num_b] ? { ...byNum[ch.num_b] } : null;
+            if (a && b) {
+              const oa = a.original_subject || a.subject;
+              const ob = b.original_subject || b.subject;
+              a.num = ch.num_b; b.num = ch.num_a;
+              a.original_subject = ob !== a.subject ? ob : "";
+              b.original_subject = oa !== b.subject ? oa : "";
+              a.changed = true; b.changed = true; a.change_type = "swap"; b.change_type = "swap";
+              byNum[ch.num_b] = a; byNum[ch.num_a] = b;
+            } else if (a && !b) {
+              a.num = ch.num_b; a.changed = true; a.change_type = "swap";
+              byNum[ch.num_b] = a; delete byNum[ch.num_a];
+            } else if (b && !a) {
+              b.num = ch.num_a; b.changed = true; b.change_type = "swap";
+              byNum[ch.num_a] = b; delete byNum[ch.num_b];
+            }
+          } else if (act === "meta" && byNum[ch.num]) {
+            if (ch.room !== undefined && ch.room !== null) byNum[ch.num].room = ch.room;
+            if (ch.note !== undefined && ch.note !== null) byNum[ch.num].note = ch.note;
+          }
+        });
+
+        const nums = Object.keys(byNum).map(Number).sort((a, b) => a - b);
+        const lessons = nums.map(n => {
+          const l = byNum[n];
+          const sl = slots[n] || { start: "00:00", end: "00:00" };
+          l.start = sl.start; l.end = sl.end;
+          l.homework = hwMap[`${dateStr}:${n}`] || "";
+          return l;
+        });
+        const active = lessons.filter(l => !l.cancelled);
+        return {
+          date: dateStr, day_key: dayKey, day_name: DAY_FULL[dayKey], day_short: DAY_SHORT[dayKey],
+          date_label: dateLabel, is_school_day: active.length > 0, is_weekend: isWeekend,
+          day_off: dayOff, day_off_reason: active.length ? "" : "Нет уроков",
+          bell_profile: bellProf, bell_profile_name: profObj.name || bellProf,
+          bell_shift_minutes: bellShift, start_lesson: startLesson, note: (dateOv.note || "").trim(),
+          has_changes: changes.length > 0 || bellProf !== defProf || bellShift !== 0 || Boolean(startLesson && startLesson > 1),
+          lessons, active_count: active.length,
+          come_by: active.length ? active[0].start : null,
+          ends_at: active.length ? active[active.length - 1].end : null
+        };
+      }
+
+      function buildStateFromSnapshot(snap) {
+        const msk = nowMskDate();
+        const todayStr = mskIsoDate(msk);
+        const todaySched = computeDayFromSnapshot(snap, todayStr);
+        const active = todaySched.lessons.filter(l => !l.cancelled);
+
+        let nextSchool = null;
+        for (let i = 1; i <= 30; i++) {
+          const d = new Date(msk.getTime() + i * 86400 * 1000);
+          const cand = computeDayFromSnapshot(snap, mskIsoDate(d));
+          if (cand.is_school_day && cand.active_count > 0) { nextSchool = cand; break; }
+        }
+
+        const wd = mskWeekdayIdx(msk);
+        const monOffset = wd >= 5 ? (7 - wd) : -wd;
+        const week = [];
+        for (let i = 0; i < 5; i++) {
+          const d = new Date(msk.getTime() + (monOffset + i) * 86400 * 1000);
+          week.push(computeDayFromSnapshot(snap, mskIsoDate(d)));
+        }
+
+        const curSec = msk.getUTCHours() * 3600 + msk.getUTCMinutes() * 60 + msk.getUTCSeconds();
+        const toSec = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return h * 3600 + m * 60; };
+
+        let rt = {
+          state: "weekend", state_label: todaySched.day_off_reason || "Выходной",
+          current_lesson: null, next_lesson: null, break_minutes: null,
+          remaining_seconds: 0, total_seconds: 0, progress_pct: 0,
+          today: todaySched, next_school_day: nextSchool
+        };
+
+        if (todaySched.is_school_day && active.length) {
+          const intervals = active.map(l => ({ s: toSec(l.start), e: toSec(l.end), l }));
+          if (curSec < intervals[0].s) {
+            const rem = intervals[0].s - curSec;
+            rt = { ...rt, state: "before_school", state_label: "До начала уроков", next_lesson: intervals[0].l, remaining_seconds: rem, total_seconds: rem };
+          } else if (curSec >= intervals[intervals.length - 1].e) {
+            rt = { ...rt, state: "after_school", state_label: "Уроки закончились", progress_pct: 100 };
+          } else {
+            for (let i = 0; i < intervals.length; i++) {
+              const cur = intervals[i];
+              if (curSec >= cur.s && curSec < cur.e) {
+                const tot = cur.e - cur.s;
+                const rem = cur.e - curSec;
+                const nxt = i + 1 < intervals.length ? intervals[i + 1] : null;
+                rt = {
+                  ...rt, state: "in_lesson", state_label: `Идёт ${cur.l.num}-й урок`,
+                  current_lesson: cur.l, next_lesson: nxt ? nxt.l : null,
+                  break_minutes: nxt ? Math.floor((nxt.s - cur.e) / 60) : null,
+                  remaining_seconds: rem, total_seconds: tot,
+                  progress_pct: Math.round(((curSec - cur.s) / tot) * 1000) / 10
+                };
+                break;
+              }
+              if (i + 1 < intervals.length) {
+                const nxt = intervals[i + 1];
+                if (curSec >= cur.e && curSec < nxt.s) {
+                  const tot = nxt.s - cur.e;
+                  const rem = nxt.s - curSec;
+                  rt = {
+                    ...rt, state: "on_break", state_label: `Перемена перед ${nxt.l.num}-м уроком`,
+                    next_lesson: nxt.l, break_minutes: Math.max(1, Math.floor(tot / 60)),
+                    remaining_seconds: rem, total_seconds: tot,
+                    progress_pct: Math.round(((curSec - cur.e) / tot) * 1000) / 10
+                  };
+                  break;
+                }
+              }
+            }
+          }
+        }
+
+        return {
+          realtime: rt,
+          week,
+          bells: snap.bells,
+          subjects_catalog: (snap.base && snap.base.subjects_catalog) || [],
+          undo_count: snap.undo_count || 0
+        };
+      }
+
+      // ============================================================
+      // DATA LOADING & MUTATION API
+      // ============================================================
+      async function loadState() {
+        if (state.apiBase) {
+          const url = new URL(`${state.apiBase}/api/state`);
+          if (state.mockNowIso) url.searchParams.set("now", state.mockNowIso);
+          const res = await fetch(url.toString(), { cache: "no-store" });
+          if (!res.ok) throw new Error("API error " + res.status);
+          state.data = await res.json();
+        } else if (state.gistId && state.gistToken) {
+          const res = await fetch(`https://api.github.com/gists/${state.gistId}`, {
+            headers: { Authorization: `token ${state.gistToken}`, Accept: "application/vnd.github.v3+json" },
+            cache: "no-store"
+          });
+          if (!res.ok) throw new Error("Gist sync error " + res.status);
+          const gist = await res.json();
+          const raw = gist.files && gist.files["schoolhub_bus.json"] ? gist.files["schoolhub_bus.json"].content : "{}";
+          const doc = JSON.parse(raw);
+          state.rawGistDoc = doc;
+          state.data = buildStateFromSnapshot(doc.state || {});
+        } else {
+          throw new Error("Не указан API или Gist Bus");
+        }
+
+        if (!state.selectedDate && state.data.week && state.data.week.length) {
+          const todayDate = state.data.realtime.today.date;
+          const match = state.data.week.find(d => d.date === todayDate);
+          state.selectedDate = match ? match.date : state.data.week[0].date;
+        }
+        renderAll();
+      }
+
+      async function pushCloudCommand(cmdPayload) {
+        let doc = state.rawGistDoc || { state: {}, commands: [] };
+        try {
+          const getRes = await fetch(`https://api.github.com/gists/${state.gistId}`, {
+            headers: { Authorization: `token ${state.gistToken}`, Accept: "application/vnd.github.v3+json" },
+            cache: "no-store"
+          });
+          if (getRes.ok) {
+            const gist = await getRes.json();
+            const raw = gist.files && gist.files["schoolhub_bus.json"] ? gist.files["schoolhub_bus.json"].content : "{}";
+            doc = JSON.parse(raw);
+            state.rawGistDoc = doc;
+          }
+        } catch (e) {}
+        doc.commands = Array.isArray(doc.commands) ? doc.commands : [];
+        doc.commands.push({ id: "cmd_" + Date.now() + "_" + Math.random().toString(16).slice(2, 6), ...cmdPayload });
+        const res = await fetch(`https://api.github.com/gists/${state.gistId}`, {
+          method: "PATCH",
+          headers: {
+            Authorization: `token ${state.gistToken}`,
+            Accept: "application/vnd.github.v3+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ files: { "schoolhub_bus.json": { content: JSON.stringify(doc, null, 2) } } })
+        });
+        if (!res.ok) throw new Error("Не удалось отправить в облачную шину");
+      }
+
+      async function sendMutation(payload) {
+        if (state.apiBase) {
+          const res = await fetch(`${state.apiBase}/api/mutate`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error("Ошибка сохранения");
+          await loadState();
+          showToast("Изменения сохранены");
+          return;
+        }
+        if (state.gistId && state.gistToken) {
+          await pushCloudCommand({ type: "mutate", payload });
+          // Optimistically apply locally until Gist snapshot refreshes
+          showToast("Отправлено в Лёнчика, синхронизация...");
+          setTimeout(() => loadState().catch(() => {}), 2200);
+          return;
+        }
+        if (tg && tg.sendData) {
+          tg.sendData(JSON.stringify({ type: "mutate", payload }));
+        }
+      }
+
+      async function sendUndo() {
+        if (state.apiBase) {
+          const res = await fetch(`${state.apiBase}/api/undo`, { method: "POST" });
+          const j = await res.json();
+          await loadState();
+          showToast(j.ok ? `Откат: ${j.description}` : (j.message || "Нечего откатывать"));
+          return;
+        }
+        if (state.gistId && state.gistToken) {
+          await pushCloudCommand({ type: "undo" });
+          showToast("Запрос отката отправлен");
+          setTimeout(() => loadState().catch(() => {}), 2200);
+        }
+      }
+
+      async function sendPresentation(subject, topic) {
+        if (state.apiBase) {
+          const res = await fetch(`${state.apiBase}/api/presentation`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ subject, topic })
+          });
+          const j = await res.json();
+          if (!res.ok) throw new Error(j.detail || "Ошибка отправки");
+          showToast("Задача ушла в Фабрику V3.5!");
+          return;
+        }
+        if (state.gistId && state.gistToken) {
+          await pushCloudCommand({ type: "presentation", subject, topic });
+          showToast("Задача презентации отправлена в Лёнчика!");
+          return;
+        }
+        if (tg && tg.sendData) {
+          tg.sendData(JSON.stringify({ type: "presentation", subject, topic }));
+        }
+      }
+
+      // ============================================================
+      // RENDERING
+      // ============================================================
+      function updateMskClock() {
+        const msk = nowMskDate();
+        document.getElementById("mskClock").textContent = `МСК ${pad2(msk.getUTCHours())}:${pad2(msk.getUTCMinutes())}`;
+      }
+
+      function renderHero() {
+        if (!state.data) return;
+        let rt = state.data.realtime;
+
+        // Recompute client-side real-time progress every second if snapshot is present
+        if (state.rawGistDoc && state.rawGistDoc.state) {
+          rt = buildStateFromSnapshot(state.rawGistDoc.state).realtime;
+        } else if (state.data.realtime && state.data.realtime.today) {
+          const msk = nowMskDate();
+          const curSec = msk.getUTCHours() * 3600 + msk.getUTCMinutes() * 60 + msk.getUTCSeconds();
+          const toSec = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return h * 3600 + m * 60; };
+          const active = (rt.today.lessons || []).filter(l => !l.cancelled);
+          if (rt.today.is_school_day && active.length) {
+            const ints = active.map(l => ({ s: toSec(l.start), e: toSec(l.end), l }));
+            if (curSec < ints[0].s) {
+              rt.state = "before_school";
+              rt.remaining_seconds = ints[0].s - curSec;
+              rt.next_lesson = ints[0].l;
+            } else if (curSec >= ints[ints.length - 1].e) {
+              rt.state = "after_school";
+            } else {
+              for (let i = 0; i < ints.length; i++) {
+                const c = ints[i];
+                if (curSec >= c.s && curSec < c.e) {
+                  rt.state = "in_lesson";
+                  rt.current_lesson = c.l;
+                  rt.remaining_seconds = c.e - curSec;
+                  rt.total_seconds = c.e - c.s;
+                  rt.progress_pct = Math.round(((curSec - c.s) / rt.total_seconds) * 1000) / 10;
+                  const nxt = ints[i + 1];
+                  rt.next_lesson = nxt ? nxt.l : null;
+                  rt.break_minutes = nxt ? Math.floor((nxt.s - c.e) / 60) : null;
+                  break;
+                }
+                if (i + 1 < ints.length && curSec >= c.e && curSec < ints[i + 1].s) {
+                  const nxt = ints[i + 1];
+                  rt.state = "on_break";
+                  rt.current_lesson = null;
+                  rt.next_lesson = nxt.l;
+                  rt.remaining_seconds = nxt.s - curSec;
+                  rt.total_seconds = nxt.s - c.e;
+                  rt.progress_pct = Math.round(((curSec - c.e) / rt.total_seconds) * 1000) / 10;
+                  rt.break_minutes = Math.max(1, Math.floor(rt.total_seconds / 60));
+                  break;
+                }
+              }
+            }
+          }
+        }
+
+        const card = document.getElementById("heroCard");
+        const chip = document.getElementById("heroChip");
+        const range = document.getElementById("heroRange");
+        const content = document.getElementById("heroContent");
+
+        card.className = "hero";
+        if (rt.state === "in_lesson" && rt.current_lesson) {
+          const cur = rt.current_lesson;
+          chip.textContent = `Урок ${cur.num} • Идёт сейчас`;
+          range.textContent = `${cur.start}–${cur.end}`;
+          const nextLine = rt.next_lesson
+            ? `Дальше: <strong>${esc(rt.next_lesson.subject)}</strong> (перемена ${rt.break_minutes ?? 0} мин)`
+            : `<strong>Последний урок</strong> на сегодня`;
+          content.innerHTML = `
+            <div class="hero-main">
+              <div class="hero-subject-wrap">
+                <div class="hero-kicker">${cur.room ? `Кабинет ${esc(cur.room)}` : "10 «А» класс"}</div>
+                <div class="hero-subject">${esc(cur.subject)}</div>
+              </div>
+              <div class="hero-timer-box">
+                <div class="hero-timer" id="liveTimer">${fmtCountdown(rt.remaining_seconds)}</div>
+                <div class="hero-timer-sub">до звонка</div>
+              </div>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${rt.progress_pct}%"></div></div>
+            <div class="hero-footer"><span>${nextLine}</span><span>${Math.round(rt.progress_pct)}%</span></div>
+          `;
+        } else if (rt.state === "on_break" && rt.next_lesson) {
+          card.classList.add("state-break");
+          chip.textContent = `Перемена • ${rt.break_minutes || ""} мин`;
+          range.textContent = `Старт в ${rt.next_lesson.start}`;
+          content.innerHTML = `
+            <div class="hero-main">
+              <div class="hero-subject-wrap">
+                <div class="hero-kicker">Следующий: ${rt.next_lesson.num}-й урок</div>
+                <div class="hero-subject">${esc(rt.next_lesson.subject)}</div>
+              </div>
+              <div class="hero-timer-box">
+                <div class="hero-timer" id="liveTimer">${fmtCountdown(rt.remaining_seconds)}</div>
+                <div class="hero-timer-sub">до начала</div>
+              </div>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${rt.progress_pct}%"></div></div>
+            <div class="hero-footer">
+              <span>${rt.next_lesson.room ? `Кабинет <strong>${esc(rt.next_lesson.room)}</strong>` : "Перерыв между уроками"}</span>
+              <span>${rt.next_lesson.start}–${rt.next_lesson.end}</span>
+            </div>
+          `;
+        } else if (rt.state === "before_school" && rt.next_lesson) {
+          chip.textContent = "Сегодня учёба";
+          range.textContent = `К ${rt.today.come_by || rt.next_lesson.start}`;
+          content.innerHTML = `
+            <div class="hero-main">
+              <div class="hero-subject-wrap">
+                <div class="hero-kicker">Первый урок • ${rt.today.active_count} ур.</div>
+                <div class="hero-subject">${rt.next_lesson.num}. ${esc(rt.next_lesson.subject)}</div>
+              </div>
+              <div class="hero-timer-box">
+                <div class="hero-timer" id="liveTimer">${fmtCountdown(rt.remaining_seconds)}</div>
+                <div class="hero-timer-sub">до 1-го звонка</div>
+              </div>
+            </div>
+            <div class="hero-footer">
+              <span>Конец дня в <strong>${rt.today.ends_at || "—"}</strong></span>
+              <span>${rt.today.has_changes ? "Есть замены" : "По расписанию"}</span>
+            </div>
+          `;
+        } else {
+          card.classList.add(rt.state === "weekend" ? "state-weekend" : "state-after");
+          chip.textContent = rt.state === "weekend" ? (rt.state_label || "Выходной") : "Уроки закончились";
+          const nxt = rt.next_school_day;
+          range.textContent = nxt ? "Следующий учебный день" : "";
+          if (nxt) {
+            content.innerHTML = `
+              <div class="hero-subject-wrap">
+                <div class="hero-kicker">Впереди</div>
+                <div class="hero-subject">${esc(nxt.date_label)}</div>
+              </div>
+              <div class="come-by-row">
+                <div class="come-by-badge">⏰ Приходить к ${esc(nxt.come_by || "08:00")}</div>
+                <div class="lessons-count-badge">${nxt.active_count} ур. ${nxt.has_changes ? "• Замены" : ""}</div>
+              </div>
+              <div class="hero-footer">
+                <span>1-й урок: <strong>${esc((nxt.lessons.find(l => !l.cancelled) || {}).subject || "—")}</strong></span>
+                <span>до ${esc(nxt.ends_at || "—")}</span>
+              </div>
+            `;
+          } else {
+            content.innerHTML = `<div class="hero-subject">Отдых</div>`;
+          }
+        }
+      }
+
+      function renderTabs() {
+        const tabs = document.getElementById("dayTabs");
+        const week = state.data.week || [];
+        tabs.innerHTML = week.map(day => {
+          const isAct = day.date === state.selectedDate;
+          const dayNum = day.date.slice(8, 10);
+          return `
+            <button class="day-tab ${isAct ? "active" : ""}" type="button" data-date="${day.date}">
+              ${day.has_changes ? '<span class="tab-dot" title="Есть изменения"></span>' : ""}
+              <span class="day-tab-name">${day.day_short}</span>
+              <span class="day-tab-num">${dayNum}</span>
+            </button>
+          `;
+        }).join("");
+
+        tabs.querySelectorAll(".day-tab").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.selectedDate = btn.dataset.date;
+            renderDayView();
+            renderTabs();
+          });
+        });
+      }
+
+      function renderDayView() {
+        if (!state.data) return;
+        const week = state.data.week || [];
+        const day = week.find(d => d.date === state.selectedDate) || state.data.realtime.today;
+        if (!day) return;
+
+        document.getElementById("dayTitle").textContent = day.date_label;
+        const badges = document.getElementById("dayBadges");
+        const badgeList = [];
+        if (day.bell_profile === "short_30") badgeList.push(`<span class="mini-badge cyan">Сокращ. 30 мин</span>`);
+        if (day.has_changes) badgeList.push(`<span class="mini-badge amber">Есть замены</span>`);
+        if (day.is_school_day && day.come_by) badgeList.push(`<span class="mini-badge">к ${day.come_by} • ${day.active_count} ур.</span>`);
+        badges.innerHTML = badgeList.join("");
+
+        // Edit toolbar state
+        const swShort = document.getElementById("swShortBells");
+        const swOff = document.getElementById("swDayOff");
+        swShort.classList.toggle("on", day.bell_profile === "short_30");
+        swShort.setAttribute("aria-checked", String(day.bell_profile === "short_30"));
+        swOff.classList.toggle("on", Boolean(day.day_off));
+        swOff.setAttribute("aria-checked", String(Boolean(day.day_off)));
+        document.getElementById("btnUndo").disabled = !(state.data.undo_count > 0);
+        document.getElementById("btnUndo").textContent = state.data.undo_count > 0 ? `↩ Откатить (${state.data.undo_count})` : "↩ Откатить";
+
+        const wrap = document.getElementById("lessonsWrap");
+        wrap.classList.toggle("edit-mode", state.editMode);
+
+        if (!day.lessons || day.lessons.length === 0) {
+          wrap.innerHTML = `<div class="empty-day"><strong>${esc(day.day_off_reason || "Нет уроков")}</strong><br/><span style="font-size:12px;">В этот день занятий нет</span></div>`;
+          return;
+        }
+
+        const curLesson = state.data.realtime.state === "in_lesson" && state.data.realtime.today.date === day.date
+          ? state.data.realtime.current_lesson
+          : null;
+
+        wrap.innerHTML = day.lessons.map(l => {
+          const isCur = curLesson && curLesson.num === l.num && !l.cancelled;
+          const cls = [
+            "lesson-card",
+            isCur ? "is-current" : "",
+            l.changed && !l.cancelled ? "is-changed" : "",
+            l.cancelled ? "is-cancelled" : ""
+          ].filter(Boolean).join(" ");
+
+          const tags = [];
+          if (l.cancelled) tags.push(`<span class="tag cancel">Отменён</span>`);
+          else if (l.change_type === "replace") tags.push(`<span class="tag replace">Замена</span>`);
+          else if (l.change_type === "add") tags.push(`<span class="tag replace">Добавлен</span>`);
+          else if (l.change_type === "swap") tags.push(`<span class="tag replace">Перестановка</span>`);
+          if (l.room) tags.push(`<span class="tag">Каб. ${esc(l.room)}</span>`);
+          if (l.homework) tags.push(`<span class="tag hw">ДЗ: ${esc(l.homework)}</span>`);
+
+          return `
+            <article class="${cls}" data-num="${l.num}">
+              <div class="lesson-num-col">
+                <div class="lesson-num">${l.num}</div>
+                <div class="lesson-time">${l.start}</div>
+              </div>
+              <div class="lesson-body">
+                ${l.original_subject && !l.cancelled ? `<div class="lesson-old">${esc(l.original_subject)}</div>` : ""}
+                <div class="lesson-name">${esc(l.subject)}</div>
+                ${tags.length ? `<div class="lesson-meta">${tags.join("")}</div>` : ""}
+              </div>
+              <div class="lesson-actions">
+                <button class="action-btn pres-btn" type="button" data-action="pres" data-subj="${esc(l.subject)}" title="Презентация V3.5" aria-label="Презентация V3.5">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg>
+                </button>
+                <button class="action-btn" type="button" data-action="edit" data-num="${l.num}" title="Изменить урок" aria-label="Изменить урок">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                </button>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        wrap.querySelectorAll(".lesson-card").forEach(cardEl => {
+          const num = Number(cardEl.dataset.num);
+          cardEl.addEventListener("click", (ev) => {
+            const btn = ev.target.closest("button[data-action]");
+            if (btn) {
+              ev.stopPropagation();
+              if (btn.dataset.action === "pres") openPresSheet(btn.dataset.subj);
+              else if (btn.dataset.action === "edit") openEditSheet(num, false);
+              return;
+            }
+            if (state.editMode) openEditSheet(num, false);
+          });
+        });
+      }
+
+      function renderAll() {
+        updateMskClock();
+        renderHero();
+        renderTabs();
+        renderDayView();
+      }
+
+      // ============================================================
+      // SHEETS & INTERACTIONS
+      // ============================================================
+      function openSheet(id) { document.getElementById(id).classList.add("open"); }
+      function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+
+      document.querySelectorAll("[data-close]").forEach(btn => {
+        btn.addEventListener("click", () => closeSheet(btn.dataset.close));
+      });
+      document.querySelectorAll(".sheet-backdrop").forEach(bd => {
+        bd.addEventListener("click", (e) => { if (e.target === bd) bd.classList.remove("open"); });
+      });
+
+      function openEditSheet(num, isNew) {
+        const day = (state.data.week || []).find(d => d.date === state.selectedDate) || state.data.realtime.today;
+        const lsn = (day.lessons || []).find(x => x.num === num);
+        state.editingIsNew = isNew;
+
+        document.getElementById("editSheetTitle").textContent = isNew ? "Добавить урок" : `Урок №${num} • ${day.day_short}`;
+        document.getElementById("inpLessonNum").value = String(num);
+        document.getElementById("inpSubject").value = lsn ? lsn.subject : "";
+        document.getElementById("inpRoom").value = lsn ? (lsn.room || "") : "";
+        document.getElementById("inpHomework").value = lsn ? (lsn.homework || "") : "";
+
+        const cancelBtn = document.getElementById("btnCancelLesson");
+        cancelBtn.style.display = isNew ? "none" : "inline-flex";
+        cancelBtn.textContent = (lsn && lsn.cancelled) ? "♻️ Восстановить урок" : "❌ Отменить урок";
+        cancelBtn.dataset.cancelled = (lsn && lsn.cancelled) ? "1" : "0";
+
+        const chipsWrap = document.getElementById("subjectChips");
+        const catalog = state.data.subjects_catalog || [];
+        chipsWrap.innerHTML = catalog.map(s => `<button type="button" class="subj-chip ${lsn && lsn.subject === s ? "selected" : ""}">${esc(s)}</button>`).join("");
+        chipsWrap.querySelectorAll(".subj-chip").forEach(ch => {
+          ch.addEventListener("click", () => {
+            document.getElementById("inpSubject").value = ch.textContent;
+            chipsWrap.querySelectorAll(".subj-chip").forEach(x => x.classList.remove("selected"));
+            ch.classList.add("selected");
+          });
+        });
+
+        openSheet("editSheet");
+      }
+
+      function openPresSheet(subject) {
+        document.getElementById("inpPresSubject").value = subject || "";
+        document.getElementById("inpPresTopic").value = "";
+        openSheet("presSheet");
+        setTimeout(() => document.getElementById("inpPresTopic").focus(), 120);
+      }
+
+      document.querySelectorAll("#scopeSwitch .seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.editScope = btn.dataset.scope;
+          document.querySelectorAll("#scopeSwitch .seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      document.getElementById("btnEditMode").addEventListener("click", () => {
+        state.editMode = !state.editMode;
+        document.getElementById("btnEditMode").classList.toggle("active", state.editMode);
+        document.getElementById("editToolbar").classList.toggle("open", state.editMode);
+        renderDayView();
+      });
+
+      document.getElementById("btnRefresh").addEventListener("click", () => {
+        loadState().then(() => showToast("Обновлено")).catch(e => showToast(e.message));
+      });
+
+      document.getElementById("swShortBells").addEventListener("click", () => {
+        const day = (state.data.week || []).find(d => d.date === state.selectedDate) || state.data.realtime.today;
+        const nextProf = day.bell_profile === "short_30" ? "standard" : "short_30";
+        sendMutation({ target_date: day.date, scope: "date", bell_profile: nextProf, summary: `Звонки ${nextProf} на ${day.date}` });
+      });
+
+      document.getElementById("swDayOff").addEventListener("click", () => {
+        const day = (state.data.week || []).find(d => d.date === state.selectedDate) || state.data.realtime.today;
+        const nextOff = !Boolean(day.day_off);
+        sendMutation({
+          target_date: day.date, scope: "date", day_off: nextOff,
+          day_off_reason: nextOff ? "Выходной" : "",
+          summary: nextOff ? `Выходной ${day.date}` : `Учебный день ${day.date}`
+        });
+      });
+
+      document.getElementById("btnAddLesson").addEventListener("click", () => {
+        const day = (state.data.week || []).find(d => d.date === state.selectedDate) || state.data.realtime.today;
+        const maxNum = (day.lessons || []).reduce((m, l) => Math.max(m, l.num), 0);
+        openEditSheet(Math.min(8, maxNum + 1), true);
+      });
+
+      document.getElementById("btnUndo").addEventListener("click", () => sendUndo());
+
+      document.getElementById("btnResetDay").addEventListener("click", () => {
+        sendMutation({ target_date: state.selectedDate, action_type: "reset_day" });
+      });
+
+      document.getElementById("btnSaveLesson").addEventListener("click", async () => {
+        const num = Number(document.getElementById("inpLessonNum").value);
+        const subject = document.getElementById("inpSubject").value.trim();
+        const room = document.getElementById("inpRoom").value.trim();
+        const hw = document.getElementById("inpHomework").value.trim();
+        if (!subject || !(num >= 1 && num <= 8)) {
+          showToast("Укажите номер (1-8) и предмет");
+          return;
+        }
+        const action = state.editingIsNew ? "add" : "replace";
+        const payload = {
+          target_date: state.selectedDate,
+          scope: state.editScope,
+          changes: [{ action, num, subject, room }],
+          homework_updates: state.editScope === "date" ? { [String(num)]: hw } : undefined,
+          summary: `${num}. ${subject} (${state.selectedDate})`
+        };
+        closeSheet("editSheet");
+        await sendMutation(payload);
+      });
+
+      document.getElementById("btnCancelLesson").addEventListener("click", async () => {
+        const num = Number(document.getElementById("inpLessonNum").value);
+        const isCancelled = document.getElementById("btnCancelLesson").dataset.cancelled === "1";
+        const subj = document.getElementById("inpSubject").value.trim();
+        const ch = isCancelled
+          ? { action: "replace", num, subject: subj || "Урок" }
+          : { action: "cancel", num };
+        closeSheet("editSheet");
+        await sendMutation({
+          target_date: state.selectedDate,
+          scope: state.editScope,
+          changes: [ch],
+          summary: isCancelled ? `Восстановлен ${num} урок` : `Отменён ${num} урок`
+        });
+      });
+
+      async function swapNeighbor(delta) {
+        const num = Number(document.getElementById("inpLessonNum").value);
+        const target = num + delta;
+        if (target < 1 || target > 8) return;
+        closeSheet("editSheet");
+        await sendMutation({
+          target_date: state.selectedDate,
+          scope: state.editScope,
+          changes: [{ action: "swap", num_a: num, num_b: target }],
+          summary: `Перестановка ${num} ↔ ${target}`
+        });
+      }
+
+      document.getElementById("btnSwapUp").addEventListener("click", () => swapNeighbor(-1));
+      document.getElementById("btnSwapDown").addEventListener("click", () => swapNeighbor(1));
+
+      document.getElementById("btnSubmitPres").addEventListener("click", async () => {
+        const subj = document.getElementById("inpPresSubject").value.trim();
+        const topic = document.getElementById("inpPresTopic").value.trim();
+        if (!subj || !topic) { showToast("Заполните предмет и тему"); return; }
+        closeSheet("presSheet");
+        try {
+          await sendPresentation(subj, topic);
+        } catch (e) {
+          showToast(e.message || "Ошибка отправки");
+        }
+      });
+
+      // Swipe Mon-Fri on lessons list
+      let touchStartX = 0, touchStartY = 0;
+      const lessonsWrap = document.getElementById("lessonsWrap");
+      lessonsWrap.addEventListener("touchstart", (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+        touchStartY = e.changedTouches[0].clientY;
+      }, { passive: true });
+      lessonsWrap.addEventListener("touchend", (e) => {
+        if (!state.data || !state.data.week) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          const idx = state.data.week.findIndex(d => d.date === state.selectedDate);
+          if (idx === -1) return;
+          const nextIdx = dx < 0 ? Math.min(state.data.week.length - 1, idx + 1) : Math.max(0, idx - 1);
+          if (nextIdx !== idx) {
+            state.selectedDate = state.data.week[nextIdx].date;
+            renderTabs();
+            renderDayView();
+          }
+        }
+      }, { passive: true });
+
+      function esc(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      loadState().catch(err => {
+        document.getElementById("heroChip").textContent = "Нет подключения";
+        document.getElementById("heroContent").innerHTML = `<div class="hero-kicker">${esc(err.message)}</div>`;
+      });
+
+      let lastMskDateStr = mskIsoDate(nowMskDate());
+      state.tickTimer = setInterval(() => {
+        updateMskClock();
+        const curDateStr = mskIsoDate(nowMskDate());
+        if (curDateStr !== lastMskDateStr) {
+          lastMskDateStr = curDateStr;
+          loadState().catch(() => {});
+          return;
+        }
+        if (state.data) renderHero();
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>
